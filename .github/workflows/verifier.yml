@@ -1,146 +1,81 @@
 # À chaque modification : teste l'appli web, puis compile les applis Android et iPhone.
 # L'appli iPhone (MyRando-iPhone.ipa) se télécharge en bas de la page de chaque exécution.
 name: Vérifier et compiler
+
 on:
-  
-push:
-  
-pull_request:
-  
-workflow_dispatch:
+  push:
+  pull_request:
+  workflow_dispatch:
+
 permissions:
-  
-contents: read
+  contents: read
+
 jobs:
-  
-tests:
-    
-name: Tests (${{ matrix.nom }})
-    
-runs-on: ubuntu-latest
-    
-timeout-minutes: 15
-    
-strategy:
-      
-fail-fast: false
-      
-matrix:
-        
-include:
-          - 
-{ moteur: chromium, nom: moteur d'Android }
-          - 
-{ moteur: webkit, nom: moteur d'iPhone }
-    
-steps:
-      - 
-uses: actions/checkout@v7
-      - 
-uses: actions/setup-node@v7
-        
-with: { node-version: 24, cache: npm }
-      - 
-run: npm ci
-      - 
-run: npx playwright install --with-deps ${{ matrix.moteur }}
-      - 
-run: npm run verifier
-        
-env:
-          
-MOTEUR: ${{ matrix.moteur }}
-  
-android:
-    
-name: Compiler l'appli Android
-    
-runs-on: ubuntu-latest
-    
-timeout-minutes: 25
-    
-steps:
-      - 
-uses: actions/checkout@v7
-      - 
-uses: actions/setup-node@v7
-        
-with: { node-version: 24, cache: npm }
-      - 
-uses: actions/setup-java@v6
-        
-with: { distribution: temurin, java-version: 25 }
-      - 
-run: npm ci
-      - 
-run: npm run android
-      
-# Vérification seulement : l'APK à installer se fabrique sur le PC, toujours avec la même signature.
-      
-# « bash » : envoyé depuis Windows, le fichier gradlew n'est pas marqué comme exécutable.
-      - 
-run: bash gradlew assembleDebug --no-daemon
-        
-working-directory: android
-  
-iphone:
-    
-name: Compiler l'appli iPhone
-    
-runs-on: xcode-27
-    
-timeout-minutes: 45
-    
-steps:
-      - 
-uses: actions/checkout@v7
-      - 
-uses: actions/setup-node@v7
-        
-with: { node-version: 24, cache: npm }
-      - 
-run: npm ci
-      - 
-run: npm run ios
-      - 
-name: Compiler pour iPhone (sans signature)
-        
-run: |
-          
-xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            
--destination 'generic/platform=iOS' -derivedDataPath build/iphone CODE_SIGNING_ALLOWED=NO -quiet
-          
-mkdir -p build/Payload
-          
-cp -R build/iphone/Build/Products/Release-iphoneos/App.app build/Payload/
-          
-cd build && zip -qry MyRando-iPhone.ipa Payload
-      - 
-uses: actions/upload-artifact@v7
-        
-with:
-          
-name: MyRando-iPhone
-          
-path: build/MyRando-iPhone.ipa
-          
-if-no-files-found: error
-      
-# Un plus : si le simulateur ne répond pas, l'appli compilée reste disponible
-      - 
-name: Ouvrir l'appli dans un iPhone simulé
-        
-continue-on-error: true
-        
-run: bash outils/essai-simulateur.sh
-      - 
-uses: actions/upload-artifact@v7
-        
-if: always()
-        
-with:
-          
-name: captures-iphone
-          
-path: build/captures/
+  tests:
+    name: Tests (${{ matrix.nom }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { moteur: chromium, nom: moteur d'Android }
+          - { moteur: webkit, nom: moteur d'iPhone }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.moteur }}
+      - run: npm run verifier
+        env:
+          MOTEUR: ${{ matrix.moteur }}
+
+  android:
+    name: Compiler l'appli Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm ci
+      - run: npm run android
+      # Vérification seulement : l'APK à installer se fabrique sur le PC, toujours avec la même signature.
+      # « bash » : envoyé depuis Windows, le fichier gradlew n'est pas marqué comme exécutable.
+      - run: bash gradlew assembleDebug --no-daemon
+        working-directory: android
+
+  iphone:
+    name: Compiler l'appli iPhone
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run ios
+      - name: Compiler pour iPhone (sans signature)
+        run: |
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/iphone CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p build/Payload
+          cp -R build/iphone/Build/Products/Release-iphoneos/App.app build/Payload/
+          cd build && zip -qry MyRando-iPhone.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MyRando-iPhone
+          path: build/MyRando-iPhone.ipa
+          if-no-files-found: error
+      # Un plus : si le simulateur ne répond pas, l'appli compilée reste disponible
+      - name: Ouvrir l'appli dans un iPhone simulé
+        continue-on-error: true
+        run: bash outils/essai-simulateur.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: captures-iphone
+          path: build/captures/
