@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MyRando</string>
+    <string name="title_activity_main">MyRando</string>
+    <string name="package_name">fr.baptiste.myrando</string>
+    <string name="custom_url_scheme">fr.baptiste.myrando</string>
+</resources>
