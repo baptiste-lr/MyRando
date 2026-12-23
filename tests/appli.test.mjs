@@ -13,6 +13,11 @@ const RACINE = new URL('../rando-app/', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const TUILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
+const MOTEUR = process.env.MOTEUR || 'chromium';
+/* Le moteur de Safari ne sert qu'à l'appli iPhone. En navigation privée (celle des tests), il vide la Cache API
+   à chaque rechargement : les modes web et android, qui l'utilisent, y échoueraient à tort. */
+const PLATEFORMES = MOTEUR === 'webkit' ? ['ios'] : ['web', 'android', 'ios'];
+
 let serveur, adresse, navigateur;
 
 before(async () => {
@@ -25,7 +30,7 @@ before(async () => {
     });
     await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
     adresse = `http://127.0.0.1:${serveur.address().port}/index.html`;
-    navigateur = await playwright[process.env.MOTEUR || 'chromium'].launch({ executablePath: process.env.NAVIGATEUR || undefined });
+    navigateur = await playwright[MOTEUR].launch({ executablePath: process.env.NAVIGATEUR || undefined });
 });
 after(async () => { await navigateur?.close(); serveur?.close(); });
 
@@ -97,7 +102,7 @@ const marcher = (page, nb, depuis = 0) => page.evaluate(([nb, depuis]) => {
     }
 }, [nb, depuis]);
 
-for (const plateforme of ['web', 'android', 'ios']) {
+for (const plateforme of PLATEFORMES) {
     test(`${plateforme} : l'appli démarre sans erreur`, async () => {
         const { page, etat, fermer } = await ouvrir(plateforme);
         await page.waitForSelector('.leaflet-tile-loaded');
@@ -159,7 +164,7 @@ for (const plateforme of ['web', 'android', 'ios']) {
     });
 }
 
-for (const plateforme of ['android', 'ios']) {
+for (const plateforme of PLATEFORMES.filter((p) => p !== 'web')) {
     test(`${plateforme} : une sortie s'enregistre depuis le journal GPS natif`, async () => {
         const { page, etat, fermer } = await ouvrir(plateforme);
         await page.click('#record-btn');
@@ -237,7 +242,7 @@ test('ios : la base se rouvre quand iOS a coupé la connexion', async () => {
     await fermer();
 });
 
-test("android : les données de la version 2.5.1 sont retrouvées après la mise à jour", async () => {
+test("android : les données de la version 2.5.1 sont retrouvées après la mise à jour", { skip: !PLATEFORMES.includes('android') }, async () => {
     const { page, etat, fermer } = await ouvrir('android');
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=45';
     await page.evaluate(async (url) => {
