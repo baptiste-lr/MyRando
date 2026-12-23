@@ -1,0 +1,27 @@
+{
+  "name": "myrando",
+  "version": "2.6.0",
+  "description": "MyRando : appli de randonnée (GPS, traces GPX, cartes hors-ligne) pour Android et iPhone",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "android": "node outils/preparer.mjs android",
+    "ios": "node outils/preparer.mjs ios",
+    "verifier": "node --test tests/appli.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/ios": "9.0.0",
+    "@capacitor/share": "9.0.2",
+    "@capgo/background-geolocation": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.0.0",
+    "playwright": "^1.66.1"
+  }
+}

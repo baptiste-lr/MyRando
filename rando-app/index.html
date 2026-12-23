@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <title>MyRando</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MyRando">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+
+    <!-- Librairies hébergées en local (fonctionnent hors-ligne) -->
+    <link rel="stylesheet" href="lib/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Thème appliqué avant l'affichage (évite un flash blanc en mode sombre)
+        (function () {
+            var t = 'auto';
+            try { t = JSON.parse(localStorage.getItem('theme')) || 'auto'; } catch (e) {}
+            var dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+</head>
+<body>
+
+    <div id="map"></div>
+    <!-- Position + orientation : placé par app.js en haut à droite, sous le choix du fond de carte -->
+    <button id="gps-btn" class="fab round small" title="Ma position"></button>
+
+    <!-- Barre du haut : uniquement le statut (lecture seule, pas besoin d'y toucher) -->
+    <div id="top-bar">
+        <div id="nav-status" class="idle">En attente d'une trace...</div>
+    </div>
+
+    <!-- Page « Explorer » : filtres + état du chargement -->
+    <div id="explore-bar">
+        <div id="explore-chips">
+            <button class="chip" data-filter="trail" aria-pressed="true"><span class="ico-slot" data-icon="boot"></span><span>Sentiers</span></button>
+            <button class="chip" data-filter="cycle" aria-pressed="true"><span class="ico-slot" data-icon="bike"></span><span>Vélo</span></button>
+            <button class="chip" data-filter="route" aria-pressed="true"><span class="ico-slot" data-icon="star"></span><span>Balisés</span></button>
+        </div>
+        <div id="explore-info">
+            <span id="explore-info-text">Zoome pour voir les sentiers</span>
+            <button id="legend-btn" title="Légende"><span class="ico-slot" data-icon="info"></span></button>
+        </div>
+    </div>
+
+    <!-- Zone du bas : tout ce qu'on touche est à portée de pouce -->
+    <div id="bottom-area">
+        <div id="fab-row">
+            <button id="menu-btn" class="fab round" title="Menu"><span class="ico-slot" data-icon="menu"></span></button>
+            <div id="fabs">
+                <button id="view3d-btn" class="fab round small" title="Vue 3D"><span class="fab-3d">3D</span></button>
+                <button id="pause-btn" class="fab round" title="Pause" hidden></button>
+                <button id="record-btn" class="fab pill" title="Démarrer l'enregistrement"></button>
+            </div>
+        </div>
+
+        <div id="elevation-container" hidden>
+            <canvas id="elevation-chart"></canvas>
+        </div>
+
+        <div id="stats-container">
+            <button id="toggle-stats-btn" title="Plus de statistiques" aria-expanded="false"></button>
+            <div id="stats-panel">
+                <div id="stats-main">
+                    <div class="stat-item"><span id="stat-dist-left" class="stat-value big">–</span><span class="stat-label">Restant</span></div>
+                    <div class="stat-item"><span id="stat-elev-left" class="stat-value big">–</span><span class="stat-label">D+ restant</span></div>
+                    <div class="stat-item"><span id="stat-time" class="stat-value big">00:00:00</span><span class="stat-label">Temps</span></div>
+                    <div class="stat-item"><span id="stat-speed" class="stat-value big">0.0 km/h</span><span class="stat-label">Vitesse</span></div>
+                </div>
+                <div id="stats-more" hidden>
+                    <div class="stat-item"><span id="stat-dist" class="stat-value">–</span><span class="stat-label">Total</span></div>
+                    <div class="stat-item"><span id="stat-progress" class="stat-value">–</span><span class="stat-label">Progression</span></div>
+                    <div class="stat-item"><span id="stat-alt" class="stat-value">–</span><span class="stat-label">Alt. actuelle</span></div>
+                    <div class="stat-item"><span id="stat-elev-gain" class="stat-value alert">–</span><span class="stat-label">D+ total</span></div>
+                    <div class="stat-item"><span id="stat-elev-loss" class="stat-value alert">–</span><span class="stat-label">D- total</span></div>
+                    <div class="stat-item"><span id="stat-max-alt" class="stat-value">–</span><span class="stat-label">Alt. max</span></div>
+                    <div class="stat-item"><span id="stat-min-alt" class="stat-value">–</span><span class="stat-label">Alt. min</span></div>
+                    <div class="stat-item"><span id="stat-rec-dist" class="stat-value">0.00 km</span><span class="stat-label">Dist. enreg.</span></div>
+                    <div class="stat-item"><span id="stat-rec-gain" class="stat-value alert">+0m</span><span class="stat-label">D+ enreg.</span></div>
+                    <div class="stat-item"><span id="stat-rec-loss" class="stat-value alert">-0m</span><span class="stat-label">D- enreg.</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panneau : menu principal -->
+    <section id="menu-panel" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Menu</h2>
+                <button class="modal-close" data-close="menu-panel" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <!-- Pas d'attribut "accept" : Android grise souvent les .gpx. Le contenu est validé par le parseur. -->
+            <label for="gpx-file" class="menu-item primary" id="file-label"><span class="ico-slot" data-icon="upload"></span><span>Importer un GPX</span></label>
+            <input type="file" id="gpx-file">
+            <p class="hint">Depuis le téléphone, Google Drive ou iCloud : choisis l'emplacement dans la fenêtre qui s'ouvre.</p>
+            <button id="reopen-trace-btn" class="menu-item" hidden><span class="ico-slot" data-icon="refresh"></span><span>Rouvrir la dernière trace</span></button>
+            <button id="clear-trace-btn" class="menu-item" hidden><span class="ico-slot" data-icon="eyeOff"></span><span>Retirer la trace de la carte</span></button>
+            <button id="forget-trace-btn" class="menu-item danger" hidden><span class="ico-slot" data-icon="trash"></span><span>Oublier la trace mémorisée</span></button>
+            <button id="history-btn" class="menu-item"><span class="ico-slot" data-icon="stats"></span><span>Mes sorties</span></button>
+            <button id="weather-btn" class="menu-item"><span class="ico-slot" data-icon="cloud"></span><span>Météo, neige &amp; avalanche</span></button>
+            <button id="offline-btn" class="menu-item"><span class="ico-slot" data-icon="download"></span><span>Cartes hors-ligne</span></button>
+            <button id="settings-btn" class="menu-item"><span class="ico-slot" data-icon="settings"></span><span>Paramètres</span></button>
+            <p class="hint" id="app-version"></p>
+        </div>
+    </section>
+
+    <!-- Panneau : cartes hors-ligne -->
+    <section id="offline-panel" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Cartes hors-ligne</h2>
+                <button class="modal-close" data-close="offline-panel" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <label class="field">Zone à télécharger
+                <select id="offline-area">
+                    <option value="track">Le long de la trace chargée</option>
+                    <option value="view">Vue actuelle de la carte</option>
+                </select>
+            </label>
+            <label class="field" id="offline-width-field">Largeur de chaque côté de la trace
+                <select id="offline-width">
+                    <option value="500">500 m</option>
+                    <option value="1000" selected>1 km</option>
+                    <option value="2000">2 km</option>
+                </select>
+            </label>
+            <fieldset class="field" id="offline-bases">
+                <legend>Fonds de carte</legend>
+                <div id="offline-bases-list"></div>
+            </fieldset>
+            <label class="field">Niveau de détail
+                <select id="offline-detail">
+                    <option value="max" selected>Maximum (le même qu'en ligne)</option>
+                    <option value="15">Réduit (zoom 15, plus léger)</option>
+                </select>
+            </label>
+            <p id="offline-info" class="hint"></p>
+            <progress id="offline-progress" value="0" max="1" hidden></progress>
+            <div class="modal-actions">
+                <button id="offline-start" class="btn primary">Télécharger</button>
+                <button id="offline-stop" class="btn" hidden>Arrêter</button>
+            </div>
+            <p class="hint">Garde l'appli ouverte et l'écran allumé pendant le téléchargement. Hors réseau, si tu zoomes plus que le niveau téléchargé, la carte agrandit les tuiles disponibles au lieu d'afficher du gris.</p>
+
+            <h3 class="section-title">Zones téléchargées</h3>
+            <div id="offline-packs"></div>
+            <div id="offline-legacy" class="legacy" hidden>
+                <span id="offline-legacy-text"></span>
+                <button id="offline-legacy-del" class="btn danger">Supprimer</button>
+            </div>
+            <p id="offline-storage" class="hint"></p>
+            <div class="modal-actions">
+                <button id="offline-show" class="btn">Voir toutes les zones</button>
+                <button id="offline-purge" class="btn danger">Tout supprimer</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Panneau : météo et neige (Open-Meteo) -->
+    <section id="weather-panel" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Météo &amp; neige</h2>
+                <button class="modal-close" data-close="weather-panel" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <p id="weather-where" class="hint"></p>
+            <div id="bera-box"></div>
+            <div id="weather-alerts"></div>
+            <div class="weather-when">
+                <label class="field">Jour<select id="weather-day"></select></label>
+                <label class="field">Heure de départ<select id="weather-hour"></select></label>
+            </div>
+            <div id="weather-chips"></div>
+            <div id="weather-body"></div>
+            <p id="weather-status" class="hint"></p>
+            <div class="modal-actions">
+                <button id="weather-refresh" class="btn"><span class="ico-slot" data-icon="refresh"></span><span>Actualiser</span></button>
+            </div>
+            <p class="hint">Prévisions : modèles Météo-France, DWD, ECMWF… via <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0), corrigées à l'altitude de chaque point. La neige est une <strong>estimation de modèle</strong>, pas une mesure : elle ne dit rien du risque d'avalanche. Le bulletin BERA (Météo-France) est publié de novembre à fin mai et fait foi. Noms de lieux : © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (Nominatim) ; les coordonnées des points sont envoyées à ce service pour trouver la commune.</p>
+        </div>
+    </section>
+
+    <!-- Panneau : légende de la page Explorer -->
+    <section id="legend-panel" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Légende</h2>
+                <button class="modal-close" data-close="legend-panel" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <ul id="legend-list">
+                <li><i class="sw sw-sentier"></i> Sentier</li>
+                <li><i class="sw sw-chemin"></i> Chemin</li>
+                <li><i class="sw sw-route-empierree"></i> Route empierrée</li>
+                <li><i class="sw sw-escalier"></i> Escalier</li>
+                <li><i class="sw sw-piste"></i> Piste cyclable</li>
+                <li><i class="sw sw-amenagement"></i> Route avec aménagement cyclable</li>
+                <li><i class="sw sw-balise"></i> Itinéraire balisé / vert (surligné en jaune)</li>
+            </ul>
+            <p class="hint">Sources : BD TOPO® © IGN (Géoplateforme). Les tracés apparaissent à partir du zoom 13. Touche un tracé pour voir ses détails.</p>
+        </div>
+    </section>
+
+    <!-- Onglet « Itinéraires » : barre du haut -->
+    <div id="itin-bar">
+        <div id="itin-mode" class="sp-seg itin-seg">
+            <button data-m="c2c">Camptocamp</button><button data-m="visorando">Visorando</button><button data-m="lib">Mes itinéraires</button>
+        </div>
+        <div class="itin-c2c">
+            <div class="itin-search-row">
+                <input id="itin-search" type="search" placeholder="Rechercher un sommet, un itinéraire…" enterkeyhint="search">
+                <button id="itin-search-btn" class="itin-search-btn" title="Rechercher"></button>
+            </div>
+            <div id="itin-chips" class="sp-filters"></div>
+            <div id="itin-info"><span id="itin-info-text">Zoome sur la carte pour voir les itinéraires</span></div>
+        </div>
+    </div>
+
+    <!-- Onglet « Itinéraires » : Visorando et bibliothèque (pages pleine hauteur) -->
+    <section id="itin-page">
+        <div class="itin-viso">
+            <section class="sp-card-block">
+                <h2>Trouver une rando</h2>
+                <p class="it-steps-intro">Visorando n'a pas d'accès ouvert aux applis : la liste s'ouvre sur leur site, autour de l'endroit affiché sur ta carte.</p>
+                <button id="viso-near" class="btn primary it-open"><span id="viso-near-label">Randos Visorando autour de la carte</span></button>
+                <ol class="it-steps">
+                    <li>Choisis une rando, puis copie le lien de sa fiche (ou son n°).</li>
+                    <li>Colle-le ci-dessous pour voir la carte et le profil ici.</li>
+                    <li>Si elle te plaît : « Ouvrir la fiche », « Télécharger le GPX » (avec ton compte), puis reviens l'importer.</li>
+                </ol>
+            </section>
+            <section class="sp-card-block">
+                <h2>Aperçu et import</h2>
+                <label class="field it-url">Lien de la fiche, n° de rando ou code du widget
+                    <textarea id="viso-url" rows="2" placeholder="https://www.visorando.com/randonnee-…" autocapitalize="off" spellcheck="false"></textarea>
+                </label>
+                <button id="viso-preview-btn" class="btn it-import">Afficher l'aperçu</button>
+                <div id="viso-preview" hidden></div>
+                <button id="viso-import" class="btn it-import viso-import-main">Importer le GPX téléchargé</button>
+                <input type="file" id="viso-file" hidden>
+                <p class="hint">La rando est chargée dans « Ma trace » et gardée dans « Mes itinéraires », avec son aperçu et son lien. Le GPX reste disponible hors-ligne, l'aperçu Visorando demande du réseau.</p>
+            </section>
+        </div>
+        <div class="itin-lib">
+            <div id="itin-lib"></div>
+        </div>
+    </section>
+
+    <!-- Fiche d'un itinéraire Camptocamp -->
+    <section id="itin-detail" class="modal" hidden>
+        <div class="modal-card sd-card">
+            <div class="modal-head">
+                <h2>Itinéraire</h2>
+                <button class="modal-close" data-close="itin-detail" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <div id="itin-detail-content"></div>
+        </div>
+    </section>
+
+    <!-- Panneau : paramètres -->
+    <section id="settings-panel" class="modal" hidden>
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2>Paramètres</h2>
+                <button class="modal-close" data-close="settings-panel" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <h3 class="section-title first">Apparence</h3>
+            <div id="theme-seg" class="sp-seg theme-seg">
+                <button data-t="auto">Automatique</button><button data-t="light">Clair</button><button data-t="dark">Sombre</button>
+            </div>
+            <p class="hint">« Automatique » suit le réglage clair/sombre du téléphone.</p>
+            <h3 class="section-title">Bulletin avalanche (Météo-France)</h3>
+            <p class="hint">Pour afficher le bulletin dans « Météo &amp; neige », il faut une clé gratuite :</p>
+            <ol class="it-steps">
+                <li>Crée un compte sur <a href="https://portail-api.meteofrance.fr/" target="_blank" rel="noopener noreferrer">portail-api.meteofrance.fr</a>.</li>
+                <li>Dans le catalogue, abonne-toi à l'API « Données Publiques BRA » (bulletin avalanche).</li>
+                <li>Dans « Mes API », génère une clé de type « API Key » (durée la plus longue possible : 3 ans). MyRando te prévient un mois avant la fin.</li>
+                <li>Colle-la ci-dessous et enregistre.</li>
+            </ol>
+            <label class="field">Clé API Météo-France
+                <input id="mf-key" type="text" autocomplete="off" spellcheck="false" placeholder="Colle ta clé ici">
+            </label>
+            <div class="modal-actions"><button id="mf-key-save" class="btn primary">Enregistrer</button></div>
+            <p id="mf-key-status" class="hint"></p>
+            <p id="mf-key-expiry" class="hint mf-expiry"></p>
+        </div>
+    </section>
+
+    <!-- Page « Sorties » : suivi statistique -->
+    <section id="sorties-page" aria-label="Mes sorties">
+        <header class="sp-head">
+            <h1>Sorties</h1>
+            <button id="sp-import-btn" class="sp-import" title="Importer un fichier de la montre (FIT ou GPX)"></button>
+            <input type="file" id="sp-file" multiple hidden>
+        </header>
+        <div id="sp-filters" class="sp-filters"></div>
+
+        <section class="sp-card-block">
+            <div class="sp-block-head">
+                <h2 id="sp-sum-title">Ce mois-ci</h2>
+                <div id="sp-period" class="sp-seg">
+                    <button data-p="week">Sem.</button><button data-p="month">Mois</button><button data-p="year">Année</button><button data-p="all">Tout</button>
+                </div>
+            </div>
+            <div id="sp-summary" class="sp-summary"></div>
+            <div id="sp-metric" class="sp-seg small">
+                <button data-m="dist">Distance</button><button data-m="gain">Dénivelé</button><button data-m="time">Temps</button>
+            </div>
+            <div class="sp-chart-box"><canvas id="sp-chart"></canvas></div>
+        </section>
+
+        <section class="sp-card-block">
+            <div class="sp-block-head"><h2>Records</h2></div>
+            <div id="sp-records"></div>
+        </section>
+
+        <div id="sp-list"></div>
+        <p class="sp-foot">Montre Suunto : dans l'appli Suunto, ouvre la sortie, menu ⋮ &gt; Exporter &gt; fichier FIT, enregistre-le sur le téléphone, puis « Importer » ici. Si la même sortie a aussi été enregistrée par MyRando, elle est remplacée par celle de la montre.</p>
+    </section>
+
+    <!-- Fiche d'une sortie -->
+    <section id="sortie-detail" class="modal" hidden>
+        <div class="modal-card sd-card">
+            <div class="modal-head">
+                <h2>Sortie</h2>
+                <button class="modal-close" data-close="sortie-detail" title="Fermer"><span class="ico-slot" data-icon="x"></span></button>
+            </div>
+            <div id="sd-content"></div>
+        </div>
+    </section>
+
+    <!-- Barre d'onglets -->
+    <nav id="tabbar">
+        <button class="tab active" data-page="trace" aria-selected="true">
+            <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 20l7-4 7 4-7-17Z"/></svg><span>Ma trace</span>
+        </button>
+        <button class="tab" data-page="explore" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg><span>Explorer</span>
+        </button>
+        <button class="tab" data-page="itin" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/></svg><span>Itinéraires</span>
+        </button>
+        <button class="tab" data-page="sorties" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg><span>Sorties</span>
+        </button>
+    </nav>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script src="lib/leaflet.js"></script>
+    <script src="lib/leaflet-rotate.js"></script>
+    <script src="lib/chart.umd.js"></script>
+    <script src="offline.js"></script>
+    <script src="app.js"></script>
+    <script src="explore.js"></script>
+    <script src="weather.js"></script>
+    <script src="sorties.js"></script>
+    <script src="itineraires.js"></script>
+    <script src="bera.js"></script>
+    <script src="poi.js"></script>
+    <script src="view3d.js"></script>
+</body>
+</html>

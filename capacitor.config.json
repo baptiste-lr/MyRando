@@ -1,0 +1,6 @@
+{
+  "appId": "fr.baptiste.myrando",
+  "appName": "MyRando",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true }
+}
