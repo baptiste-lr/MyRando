@@ -4,7 +4,22 @@ Appli de randonnée pour **Android** et **iPhone** : carte, position GPS, traces
 
 Le même code sert aux deux téléphones. Version actuelle : **2.6.0**. Les fichiers à installer sont dans [Releases](../../releases/latest).
 
-<!-- captures de l'appli : docs/images/appli-*.png -->
+<table>
+<tr>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-carte.jpg" alt="Trace GPX sur la carte, avec le profil et le dénivelé restant" width="200"><br><b>Suivre une trace</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-3d.jpg" alt="Trace en 3D avec les sommets, cols et refuges" width="200"><br><b>Voir le relief en 3D</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-explorer.jpg" alt="Sentiers et itinéraires balisés autour de soi" width="200"><br><b>Explorer les sentiers</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-itineraires.jpg" alt="Itinéraires de ski de rando Camptocamp sur la carte" width="200"><br><b>Trouver un itinéraire</b></td>
+</tr>
+<tr>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-meteo.jpg" alt="Météo heure par heure au départ de la trace" width="200"><br><b>Consulter la météo</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-avalanche.jpg" alt="Risque avalanche du massif de la trace" width="200"><br><b>Lire le bulletin avalanche</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-hors-ligne.jpg" alt="Choix de la zone et des cartes à télécharger" width="200"><br><b>Télécharger les cartes</b></td>
+<td width="25%" valign="top" align="center"><img src="docs/images/appli-sorties.jpg" alt="Statistiques des sorties du mois" width="200"><br><b>Suivre ses sorties</b></td>
+</tr>
+</table>
+
+*Captures faites sur un téléphone Android. Les données météo et avalanche sont des exemples du jour de la capture.*
 
 ## Ce que fait MyRando
 
@@ -29,6 +44,10 @@ Pas de compte à créer : tes sorties restent sur ton téléphone.
 ## Où en est la version iPhone
 
 Le code est adapté et testé automatiquement, mais **il n'a pas encore tourné sur un vrai iPhone**. Le GPS écran éteint en montagne ne peut se vérifier que sur le terrain. Avant de compter dessus, suis la [liste d'essais sur iPhone](docs/tester-iphone.md).
+
+<img src="docs/images/appli-iphone.jpg" alt="MyRando ouverte dans un iPhone simulé" width="220">
+
+*MyRando dans un iPhone simulé.*
 
 | Fonction | Android | iPhone |
 |---|---|---|

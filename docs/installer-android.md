@@ -26,6 +26,16 @@ Les noms des menus changent un peu selon la marque du téléphone.
 - **Position :** au premier usage, choisis la position **exacte**, « lorsque l'appli est active ».
 - **Batterie :** va dans **Paramètres > Applications > MyRando > Batterie** et choisis **Non restreinte**. Sans ça, certains téléphones, surtout Samsung, coupent le GPS quand l'écran est éteint.
 
+## 4. Vérifier que tout marche
+
+Ouvre MyRando et charge une trace GPX. Tu dois voir la trace sur la carte et son profil en dessous :
+
+<img src="images/appli-carte.jpg" alt="Trace chargée dans MyRando sur Android" width="240">
+
+Avant de partir, télécharge la zone dans **Menu > Cartes hors-ligne** :
+
+<img src="images/appli-hors-ligne.jpg" alt="Écran Cartes hors-ligne" width="240">
+
 ## Mettre à jour
 
 Télécharge le nouvel APK et installe-le **par-dessus l'ancien**, sans désinstaller. Tes sorties et tes cartes sont gardées.

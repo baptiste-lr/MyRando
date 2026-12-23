@@ -13,7 +13,7 @@ MyRando n'a pas encore tourné sur un vrai iPhone. Fais ces essais **avant** de 
 
 ## Hors-ligne (5 minutes)
 
-- [ ] Télécharge une petite zone dans **Menu > Cartes hors-ligne**, en laissant l'appli ouverte.
+- [ ] Télécharge une petite zone dans **Menu > Cartes hors-ligne**, en laissant l'appli ouverte ([à quoi ressemble cet écran](images/appli-hors-ligne.jpg)).
 - [ ] Ouvre la météo une fois, puis passe en **mode avion**.
 - [ ] Ferme et rouvre MyRando : la carte de la zone et la dernière météo sont toujours là.
 

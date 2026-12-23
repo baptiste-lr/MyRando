@@ -96,6 +96,10 @@ Ouvre la page [Releases](../../../releases/latest). Sous **Assets**, télécharg
 
 ## Régler l'iPhone
 
+À l'ouverture, MyRando doit ressembler à ceci :
+
+<img src="images/appli-iphone.jpg" alt="Premier écran de MyRando sur un iPhone simulé" width="240">
+
 Au premier usage du GPS, l'iPhone demande l'accès à ta position :
 
 1. Choisis **Autoriser lorsque l'app est active** et laisse **Position exacte** activée.
