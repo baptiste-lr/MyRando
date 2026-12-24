@@ -44,9 +44,14 @@ Pas de compte à créer : tes sorties restent sur ton téléphone.
 
 ### Sur iPhone
 
-Le plus simple est de passer par un **PC Windows**, avec un câble et un compte Apple gratuit. Pas besoin de Mac.
+Le plus simple est de passer par un ordinateur, **PC Windows ou Mac**, avec un câble et un compte Apple gratuit. La méthode est la même sur les deux.
 
-1. Sur le PC, installe iTunes, iCloud et Sideloadly avec les liens de [sideloadly.io](https://sideloadly.io).
+**N'importe quel ordinateur convient**, fixe ou portable, de n'importe quelle marque : un PC sous Windows 10 ou 11, ou un Mac. Il faut juste avoir le droit d'y installer des logiciels, ce qui est souvent bloqué sur un PC de travail.
+
+1. Sur un PC, installe iTunes, iCloud et Sideloadly avec les liens de [sideloadly.io](https://sideloadly.io). Sur un Mac, installe seulement Sideloadly.
+   - **Pourquoi iTunes ?** Il permet au PC de reconnaître l'iPhone branché.
+   - **Pourquoi iCloud ?** Il permet à Sideloadly de se connecter à ton compte Apple, qui signe l'appli.
+   - **Pourquoi ces liens-là ?** Sideloadly a besoin des versions « web » d'Apple. Celles du Microsoft Store ne conviennent pas : désinstalle-les d'abord si tu les as.
 2. Télécharge le fichier `.ipa` sur la page [Releases](../../releases/latest).
 3. Branche l'iPhone, glisse le fichier dans Sideloadly, entre ton compte Apple et clique sur **Start**.
 4. Sur l'iPhone, touche **Faire confiance** dans **Réglages > Général > VPN et gestion de l'appareil**, puis active le **Mode développeur** dans **Réglages > Confidentialité et sécurité**.

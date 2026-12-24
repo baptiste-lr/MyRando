@@ -1,8 +1,8 @@
 # Installer MyRando sur iPhone
 
-Sur Android, on ouvre un fichier et c'est installé. Apple ne le permet pas : hors App Store, chaque appli doit être **signée**, c'est-à-dire liée à un compte Apple, par un ordinateur. Ici, on le fait gratuitement avec un **PC Windows** et un logiciel, [Sideloadly](https://sideloadly.io).
+Sur Android, on ouvre un fichier et c'est installé. Apple ne le permet pas : hors App Store, chaque appli doit être **signée**, c'est-à-dire liée à un compte Apple, par un ordinateur. Ici, on le fait gratuitement avec un **PC Windows ou un Mac** et un logiciel, [Sideloadly](https://sideloadly.io).
 
-**En bref :** tu télécharges le fichier `.ipa`, tu branches l'iPhone au PC, et Sideloadly installe l'appli. Pas besoin de Mac ni de Xcode. Si tu as un Mac, [une autre méthode existe en bas de page](#en-option--avec-un-mac-et-xcode).
+**En bref :** tu télécharges le fichier `.ipa`, tu branches l'iPhone à l'ordinateur, et Sideloadly installe l'appli. Pas besoin de Xcode. Si tu as un Mac et que tu préfères n'utiliser que des outils d'Apple, [la méthode Xcode est en bas de page](#en-option--avec-un-mac-et-xcode).
 
 > **Version à l'essai.** MyRando n'a pas encore tourné sur un vrai iPhone. Fais la [liste d'essais](tester-iphone.md) avant de compter dessus en montagne.
 
@@ -10,7 +10,7 @@ Sur Android, on ouvre un fichier et c'est installé. Apple ne le permet pas : ho
 
 **Il te faut :**
 
-- un PC sous Windows 10 ou 11, où tu as le droit d'installer des logiciels ;
+- **n'importe quel ordinateur**, fixe ou portable, de n'importe quelle marque : un PC sous Windows 10 ou 11, ou un Mac. Tu dois avoir le droit d'y installer des logiciels, ce qui est souvent bloqué sur un PC de travail ;
 - un iPhone sous iOS 16 ou plus récent, et son câble ;
 - un compte Apple gratuit.
 
@@ -24,24 +24,42 @@ Sources : [Apple, comparaison des comptes](https://developer.apple.com/support/c
 
 ---
 
-## 1. Préparer le PC (une seule fois)
+## 1. Préparer l'ordinateur (une seule fois)
 
-1. Si tu as déjà iTunes ou iCloud venant du **Microsoft Store**, désinstalle-les : Sideloadly ne marche pas bien avec.
-2. Ouvre [sideloadly.io](https://sideloadly.io) et installe **iTunes** et **iCloud** avec les liens « web » donnés sur cette page.
-3. Sur la même page, télécharge **Sideloadly** pour Windows et installe-le.
-4. Redémarre le PC.
+**Sur un Mac :** télécharge **Sideloadly** pour macOS sur [sideloadly.io](https://sideloadly.io) et installe-le. C'est tout.
+
+**Sur un PC Windows :**
+
+1. Si tu as déjà iTunes ou iCloud venant du **Microsoft Store**, désinstalle-les.
+2. Installe [iTunes, version web](https://www.apple.com/itunes/download/win64).
+3. Installe [iCloud, version web](https://updates.cdn-apple.com/2020/windows/001-39935-20200911-1A70AA56-F448-11EA-8CC0-99D41950005E/iCloudSetup.exe).
+4. Télécharge **Sideloadly** pour Windows sur [sideloadly.io](https://sideloadly.io) et installe-le.
+5. Redémarre le PC.
+
+Les liens iTunes et iCloud sont ceux donnés par Sideloadly, et ils mènent aux serveurs d'Apple. S'ils ne marchent plus, prends ceux de [sideloadly.io](https://sideloadly.io).
+
+**Pourquoi installer iTunes et iCloud ?** Sideloadly se sert de morceaux d'Apple que Windows n'a pas :
+
+| Logiciel | À quoi il sert ici |
+|---|---|
+| **iTunes** | Il apporte ce qu'il faut pour que le PC reconnaisse l'iPhone branché |
+| **iCloud** | Il apporte ce qu'il faut pour se connecter à ton compte Apple, qui signe l'appli |
+
+Il suffit de les installer : pas besoin d'y mettre ta musique ni tes photos.
+
+**Pourquoi ces liens-là précisément ?** Le Microsoft Store propose d'autres versions d'iTunes et d'iCloud, avec lesquelles Sideloadly ne marche pas bien. Il demande les versions « web ».
 
 > **À savoir :** Sideloadly n'est pas un logiciel d'Apple, et il te demande ton identifiant et ton mot de passe Apple. Il [dit ne les envoyer qu'à Apple](https://sideloadly.io/faq), mais ce projet ne peut pas le garantir. Le plus prudent est de créer un compte Apple gratuit réservé à ça, et pas d'utiliser ton compte principal.
 
 ## 2. Télécharger l'appli
 
-Sur le PC, ouvre la page [Releases](../../../releases/latest). Sous **Assets**, télécharge le fichier qui finit par `.ipa` et garde-le : il resservira chaque semaine.
+Sur l'ordinateur, ouvre la page [Releases](../../../releases/latest). Sous **Assets**, télécharge le fichier qui finit par `.ipa` et garde-le : il resservira chaque semaine.
 
 ## 3. Installer sur l'iPhone
 
-**Sur le PC :**
+**Sur l'ordinateur :**
 
-1. Branche l'iPhone au PC et déverrouille-le. Sur l'iPhone, touche **Se fier** et entre ton code.
+1. Branche l'iPhone et déverrouille-le. Sur l'iPhone, touche **Se fier** et entre ton code.
 2. Ouvre Sideloadly. Ton iPhone doit apparaître dans la liste des appareils.
 3. Fais glisser le fichier `.ipa` dans la fenêtre.
 4. Entre l'adresse de ton compte Apple, puis clique sur **Start**.
@@ -88,11 +106,11 @@ Avant la première vraie rando, fais la [liste d'essais](tester-iphone.md).
 
 **Ne supprime jamais MyRando de l'iPhone.** On réinstalle par-dessus : tes sorties et tes cartes sont gardées. Supprimer l'appli efface tout, y compris ses fichiers GPX.
 
-1. Branche l'iPhone au PC et ouvre Sideloadly.
+1. Branche l'iPhone à l'ordinateur et ouvre Sideloadly.
 2. Remets le même fichier `.ipa`, avec **le même compte Apple**. Avec un autre compte, l'iPhone peut installer une deuxième appli, vide.
 3. Clique sur **Start**. C'est reparti pour 7 jours.
 
-Sideloadly propose aussi un renouvellement automatique, quand le PC est allumé et détecte l'iPhone. Vérifie quand même la veille d'une sortie.
+Sideloadly propose aussi un renouvellement automatique, quand l'ordinateur est allumé et détecte l'iPhone. Vérifie quand même la veille d'une sortie.
 
 **Conseils :**
 
@@ -108,7 +126,7 @@ Télécharge le nouveau `.ipa` dans [Releases](../../../releases/latest) et refa
 
 | Problème | Solution |
 |---|---|
-| Sideloadly ne voit pas l'iPhone | Déverrouille l'iPhone et touche **Se fier**. Sinon, réinstalle iTunes et iCloud en version « web », puis redémarre le PC |
+| Sideloadly ne voit pas l'iPhone | Déverrouille l'iPhone et touche **Se fier**. Sinon, sur PC, réinstalle iTunes et iCloud en version « web », puis redémarre le PC |
 | « Développeur non approuvé » | **Réglages > Général > VPN et gestion de l'appareil** > ton compte > **Faire confiance** |
 | L'iPhone réclame le mode développeur | **Réglages > Confidentialité et sécurité > Mode développeur** |
 | L'appli ne s'ouvre plus | Les 7 jours sont passés : réinstalle, sans supprimer l'appli |
@@ -122,7 +140,7 @@ Le [programme développeur d'Apple](https://developer.apple.com/programs/) évit
 
 ## En option : avec un Mac et Xcode
 
-Cette méthode n'utilise que des outils d'Apple, mais elle est plus longue. Tu n'en as pas besoin si tu as suivi les étapes ci-dessus.
+Cette méthode n'utilise que des outils d'Apple, mais elle est plus longue que Sideloadly. Tu n'en as pas besoin si tu as suivi les étapes ci-dessus.
 
 **Il te faut :** un Mac sous macOS 26.6 ou plus récent ([exigence de Xcode 27](https://developer.apple.com/support/xcode/)), un iPhone sous iOS 17 ou plus récent, un câble et un compte Apple.
 
@@ -175,7 +193,7 @@ MyRando est installée. Passe aux [réglages de l'iPhone](#4-régler-liphone).
 | Mot | Ce que ça veut dire |
 |---|---|
 | **IPA** | Le fichier d'une appli iPhone, l'équivalent de l'APK d'Android |
-| **Sideloadly** | Le logiciel Windows qui signe le fichier IPA et l'installe sur l'iPhone |
+| **Sideloadly** | Le logiciel, pour Windows et Mac, qui signe le fichier IPA et l'installe sur l'iPhone |
 | **Signer** | Lier l'appli à un compte Apple pour que l'iPhone accepte de l'ouvrir |
 | **Mode développeur** | Le réglage de l'iPhone qui autorise les applis installées depuis un ordinateur |
 | **Xcode** | Le logiciel d'Apple pour fabriquer des applis, seulement sur Mac |
