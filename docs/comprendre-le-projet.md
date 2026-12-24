@@ -6,7 +6,7 @@ MyRando est une appli web (HTML, CSS, JavaScript) emballée dans une vraie appli
 
 ```
 rando-app/  ──►  npm run android  ──►  android/  ──►  Android Studio  ──►  APK
-            ──►  npm run ios      ──►  ios/      ──►  Xcode           ──►  iPhone
+            ──►  npm run ios      ──►  ios/      ──►  GitHub Actions  ──►  IPA
 ```
 
 Capacitor ajoute ce qu'une page web ne sait pas faire :

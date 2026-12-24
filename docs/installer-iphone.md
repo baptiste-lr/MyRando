@@ -1,100 +1,66 @@
 # Installer MyRando sur iPhone
 
-Sur Android, on ouvre un fichier et c'est installé. Apple ne le permet pas : hors App Store, chaque appli doit être **signée**, c'est-à-dire liée à un compte Apple, par un ordinateur. Ce guide montre comment le faire gratuitement.
+Sur Android, on ouvre un fichier et c'est installé. Apple ne le permet pas : hors App Store, chaque appli doit être **signée**, c'est-à-dire liée à un compte Apple, par un ordinateur. Ici, on le fait gratuitement avec un **PC Windows** et un logiciel, [Sideloadly](https://sideloadly.io).
+
+**En bref :** tu télécharges le fichier `.ipa`, tu branches l'iPhone au PC, et Sideloadly installe l'appli. Pas besoin de Mac ni de Xcode. Si tu as un Mac, [une autre méthode existe en bas de page](#en-option--avec-un-mac-et-xcode).
 
 > **Version à l'essai.** MyRando n'a pas encore tourné sur un vrai iPhone. Fais la [liste d'essais](tester-iphone.md) avant de compter dessus en montagne.
 
-## Choisir sa méthode
+**Juste envie de voir à quoi ça ressemble ?** [Ouvre la démo](https://baptiste-lr.github.io/MyRando/rando-app/) dans Safari : rien à installer.
 
-- [Méthode 1 : avec un Mac](#méthode-1--avec-un-mac). C'est la méthode officielle d'Apple, à préférer si tu as accès à un Mac.
-- [Méthode 2 : avec un PC Windows](#méthode-2--avec-un-pc-windows). Elle passe par un logiciel tiers, Sideloadly.
+**Il te faut :**
 
-| | Avec un Mac | Avec un PC Windows |
-|---|---|---|
-| Logiciel | Xcode, d'Apple | Sideloadly, un logiciel tiers |
-| iPhone | iOS 17 ou plus récent | iOS 16 ou plus récent |
-| Première installation | Plus longue (Xcode est très lourd) | Plus courte |
-| Chaque semaine | Brancher l'iPhone, un clic | Brancher l'iPhone, un clic |
+- un PC sous Windows 10 ou 11, où tu as le droit d'installer des logiciels ;
+- un iPhone sous iOS 16 ou plus récent, et son câble ;
+- un compte Apple gratuit.
 
 ## Les règles d'Apple avec un compte gratuit
 
-- **L'appli marche 7 jours.** Ensuite elle ne s'ouvre plus, et il faut la réinstaller : [voir plus bas](#réinstaller-tous-les-7-jours).
-- 3 iPhone au maximum, et 3 applis installées de cette façon par iPhone.
-- Pour éviter tout ça, Apple vend un compte développeur à 99 $ par an : [voir la fin du guide](#avec-le-compte-payant-99--par-an).
+- **L'appli marche 7 jours.** Ensuite elle ne s'ouvre plus, et il faut la réinstaller : [voir plus bas](#5-réinstaller-tous-les-7-jours).
+- 3 applis installées de cette façon au maximum par iPhone.
+- Pour éviter tout ça, Apple vend un compte développeur à 99 $ par an : [voir plus bas](#avec-le-compte-payant-99--par-an).
 
-Source : [Apple, comparaison des comptes](https://developer.apple.com/support/compare-memberships).
-
----
-
-## Méthode 1 : avec un Mac
-
-**Il te faut :** un Mac sous macOS 26.6 ou plus récent ([exigence de Xcode 27](https://developer.apple.com/support/xcode/)), un iPhone sous iOS 17 ou plus récent, un câble et un compte Apple.
-
-### 1. Préparer le Mac (une seule fois)
-
-1. Installe **Xcode** 27 depuis l'App Store. C'est gratuit, mais très lourd : prévois du temps. Ouvre-le une fois et accepte l'installation des composants pour **iOS**.
-2. Installe [Node.js](https://nodejs.org), version 24 ou plus récente.
-3. Dans Xcode, ouvre **Xcode > Settings > Accounts** (« Apple Accounts » selon la version), clique sur **+** et connecte ton compte Apple.
-
-### 2. Récupérer et préparer le projet
-
-1. Sur la page GitHub du projet : bouton vert **Code** > **Download ZIP**, puis décompresse le fichier. Garde ce dossier, il resservira chaque semaine.
-2. Ouvre l'appli **Terminal** du Mac.
-3. Tape `bash` suivi d'un espace, puis fais glisser le fichier `preparer-iphone.sh` dans la fenêtre et appuie sur Entrée.
-4. À la fin, Xcode s'ouvre avec le projet.
-
-### 3. Signer l'appli avec ton compte (une seule fois)
-
-1. Dans la colonne de gauche de Xcode, clique sur **App**, tout en haut.
-2. Au centre, sous **Targets**, choisis **App**, puis l'onglet **Signing & Capabilities**.
-3. Coche **Automatically manage signing**. Dans **Team**, choisis ton nom suivi de « (Personal Team) ».
-4. Si Xcode dit que l'identifiant n'est pas disponible, change **Bundle Identifier**, par exemple en `fr.tonprenom.myrando`. **Garde ensuite toujours le même**, sinon l'iPhone installera une deuxième appli, vide.
-
-<!-- capture : images/xcode-signature.png -->
-
-### 4. Installer sur l'iPhone
-
-1. Branche l'iPhone au Mac. Sur l'iPhone, touche **Se fier** et entre ton code.
-2. En haut de Xcode, choisis ton iPhone comme destination.
-3. Active le mode développeur sur l'iPhone : **Réglages > Confidentialité et sécurité > Mode développeur**. L'iPhone redémarre, puis demande de confirmer. Si ce réglage n'apparaît pas, laisse l'iPhone branché avec Xcode ouvert.
-4. Dans Xcode, clique sur le bouton ▶.
-5. La première fois, l'iPhone affiche « Développeur non approuvé ». Va dans **Réglages > Général > VPN et gestion de l'appareil**, touche ton compte Apple, puis **Faire confiance**. Relance avec ▶.
-
-<!-- capture : images/iphone-faire-confiance.png -->
-
-MyRando est installée, tu peux débrancher l'iPhone. Passe aux [réglages de l'iPhone](#régler-liphone).
+Sources : [Apple, comparaison des comptes](https://developer.apple.com/support/compare-memberships) et [questions fréquentes de Sideloadly](https://sideloadly.io/faq).
 
 ---
 
-## Méthode 2 : avec un PC Windows
+## 1. Préparer le PC (une seule fois)
 
-GitHub fabrique l'appli sur un Mac à ta place. [Sideloadly](https://sideloadly.io) la signe ensuite avec ton compte Apple et l'installe.
+1. Si tu as déjà iTunes ou iCloud venant du **Microsoft Store**, désinstalle-les : Sideloadly ne marche pas bien avec.
+2. Ouvre [sideloadly.io](https://sideloadly.io) et installe **iTunes** et **iCloud** avec les liens « web » donnés sur cette page.
+3. Sur la même page, télécharge **Sideloadly** pour Windows et installe-le.
+4. Redémarre le PC.
 
 > **À savoir :** Sideloadly n'est pas un logiciel d'Apple, et il te demande ton identifiant et ton mot de passe Apple. Il [dit ne les envoyer qu'à Apple](https://sideloadly.io/faq), mais ce projet ne peut pas le garantir. Le plus prudent est de créer un compte Apple gratuit réservé à ça, et pas d'utiliser ton compte principal.
 
-**Il te faut :** un PC Windows, un iPhone sous iOS 16 ou plus récent, un câble et un compte Apple.
+## 2. Télécharger l'appli
 
-### 1. Préparer le PC (une seule fois)
+Sur le PC, ouvre la page [Releases](../../../releases/latest). Sous **Assets**, télécharge le fichier qui finit par `.ipa` et garde-le : il resservira chaque semaine.
 
-1. Installe iTunes et iCloud avec les liens « web » donnés sur [sideloadly.io](https://sideloadly.io). Les versions du Microsoft Store posent problème : désinstalle-les d'abord si tu les as.
-2. Installe Sideloadly depuis le même site.
+## 3. Installer sur l'iPhone
 
-### 2. Télécharger l'appli
+**Sur le PC :**
 
-Ouvre la page [Releases](../../../releases/latest). Sous **Assets**, télécharge le fichier qui finit par `.ipa` et garde-le : il resservira chaque semaine.
-
-### 3. Installer sur l'iPhone
+1. Branche l'iPhone au PC et déverrouille-le. Sur l'iPhone, touche **Se fier** et entre ton code.
+2. Ouvre Sideloadly. Ton iPhone doit apparaître dans la liste des appareils.
+3. Fais glisser le fichier `.ipa` dans la fenêtre.
+4. Entre l'adresse de ton compte Apple, puis clique sur **Start**.
+5. Entre le mot de passe et, si on te le demande, le code reçu sur un de tes appareils.
+6. Attends que Sideloadly annonce la fin. L'icône MyRando est alors sur l'iPhone.
 
 <!-- capture : images/sideloadly.png -->
 
-1. Branche l'iPhone au PC, puis touche **Se fier** sur l'iPhone.
-2. Ouvre Sideloadly, fais glisser le fichier `.ipa` dedans, entre ton compte Apple et clique sur **Start**.
-3. Sur l'iPhone, va dans **Réglages > Général > VPN et gestion de l'appareil**, touche ton compte Apple, puis **Faire confiance**.
-4. Active **Réglages > Confidentialité et sécurité > Mode développeur**. L'iPhone redémarre, puis demande de confirmer.
+**Sur l'iPhone, la première fois :**
+
+1. Va dans **Réglages > Général > VPN et gestion de l'appareil**, touche ton compte Apple, puis **Faire confiance**.
+2. Va dans **Réglages > Confidentialité et sécurité > Mode développeur**, tout en bas, et active-le. L'iPhone redémarre, puis demande de confirmer. Ce réglage n'apparaît parfois qu'une fois l'appli installée.
+3. Ouvre MyRando.
+
+<!-- capture : images/iphone-faire-confiance.png -->
 
 ---
 
-## Régler l'iPhone
+## 4. Régler l'iPhone
 
 À l'ouverture, MyRando doit ressembler à ceci :
 
@@ -118,22 +84,15 @@ Avant la première vraie rando, fais la [liste d'essais](tester-iphone.md).
 
 ---
 
-## Réinstaller tous les 7 jours
+## 5. Réinstaller tous les 7 jours
 
 **Ne supprime jamais MyRando de l'iPhone.** On réinstalle par-dessus : tes sorties et tes cartes sont gardées. Supprimer l'appli efface tout, y compris ses fichiers GPX.
 
-**Avec un Mac :**
+1. Branche l'iPhone au PC et ouvre Sideloadly.
+2. Remets le même fichier `.ipa`, avec **le même compte Apple**. Avec un autre compte, l'iPhone peut installer une deuxième appli, vide.
+3. Clique sur **Start**. C'est reparti pour 7 jours.
 
-1. Branche l'iPhone au Mac.
-2. Ouvre le même projet dans Xcode (**File > Open Recent**).
-3. Clique sur ▶. C'est reparti pour 7 jours.
-
-**Avec un PC Windows :**
-
-1. Branche l'iPhone et ouvre Sideloadly.
-2. Remets le même fichier `.ipa`, avec **le même compte Apple**, et clique sur **Start**.
-
-Sideloadly propose aussi un renouvellement automatique quand le PC est allumé et détecte l'iPhone. Vérifie quand même la veille d'une sortie.
+Sideloadly propose aussi un renouvellement automatique, quand le PC est allumé et détecte l'iPhone. Vérifie quand même la veille d'une sortie.
 
 **Conseils :**
 
@@ -143,30 +102,81 @@ Sideloadly propose aussi un renouvellement automatique quand le PC est allumé e
 
 ## Mettre à jour vers une nouvelle version
 
-- **Mac :** télécharge le nouveau ZIP et refais les étapes 2 à 4, avec le même compte et le même **Bundle Identifier**.
-- **Windows :** télécharge le nouveau `.ipa` et refais l'étape 3 avec le même compte.
+Télécharge le nouveau `.ipa` dans [Releases](../../../releases/latest) et refais l'étape 3 avec le même compte Apple, sans supprimer l'appli.
 
 ## Si ça bloque
 
-| Message | Solution |
+| Problème | Solution |
 |---|---|
+| Sideloadly ne voit pas l'iPhone | Déverrouille l'iPhone et touche **Se fier**. Sinon, réinstalle iTunes et iCloud en version « web », puis redémarre le PC |
 | « Développeur non approuvé » | **Réglages > Général > VPN et gestion de l'appareil** > ton compte > **Faire confiance** |
+| L'iPhone réclame le mode développeur | **Réglages > Confidentialité et sécurité > Mode développeur** |
 | L'appli ne s'ouvre plus | Les 7 jours sont passés : réinstalle, sans supprimer l'appli |
-| Xcode : `No account for team` ou `Signing requires a development team` | Refais l'étape 3 de la méthode Mac |
-| Xcode : `Missing package product` | Relance `preparer-iphone.sh`, puis **File > Packages > Reset Package Caches** |
 | `maximum number of apps` | Déjà 3 applis de ce type sur l'iPhone : retires-en une autre que MyRando |
-| Sideloadly ne voit pas l'iPhone | Réinstalle iTunes et iCloud en version « web », puis redémarre le PC |
 
 ## Avec le compte payant (99 $ par an)
 
-Le [programme développeur d'Apple](https://developer.apple.com/programs/) évite la réinstallation chaque semaine. Avec TestFlight, l'appli de test d'Apple, tu invites tes amis par un lien et chaque version marche 90 jours. Le projet reste le même, il faut juste choisir l'équipe payante dans **Team**.
+Le [programme développeur d'Apple](https://developer.apple.com/programs/) évite la réinstallation chaque semaine. Avec TestFlight, l'appli de test d'Apple, tu invites tes amis par un lien et chaque version marche 90 jours. Le projet reste le même, il faut juste un Mac pour l'envoyer à Apple.
+
+---
+
+## En option : avec un Mac et Xcode
+
+Cette méthode n'utilise que des outils d'Apple, mais elle est plus longue. Tu n'en as pas besoin si tu as suivi les étapes ci-dessus.
+
+**Il te faut :** un Mac sous macOS 26.6 ou plus récent ([exigence de Xcode 27](https://developer.apple.com/support/xcode/)), un iPhone sous iOS 17 ou plus récent, un câble et un compte Apple.
+
+### A. Préparer le Mac (une seule fois)
+
+1. Installe **Xcode** 27 depuis l'App Store. C'est gratuit, mais très lourd : prévois du temps. Ouvre-le une fois et accepte l'installation des composants pour **iOS**.
+2. Installe [Node.js](https://nodejs.org), version 24 ou plus récente.
+3. Dans Xcode, ouvre **Xcode > Settings > Accounts** (« Apple Accounts » selon la version), clique sur **+** et connecte ton compte Apple.
+
+### B. Récupérer et préparer le projet
+
+1. Sur la page GitHub du projet : bouton vert **Code** > **Download ZIP**, puis décompresse le fichier. Garde ce dossier, il resservira chaque semaine.
+2. Ouvre l'appli **Terminal** du Mac.
+3. Tape `bash` suivi d'un espace, puis fais glisser le fichier `preparer-iphone.sh` dans la fenêtre et appuie sur Entrée.
+4. À la fin, Xcode s'ouvre avec le projet.
+
+### C. Signer l'appli avec ton compte (une seule fois)
+
+1. Dans la colonne de gauche de Xcode, clique sur **App**, tout en haut.
+2. Au centre, sous **Targets**, choisis **App**, puis l'onglet **Signing & Capabilities**.
+3. Coche **Automatically manage signing**. Dans **Team**, choisis ton nom suivi de « (Personal Team) ».
+4. Si Xcode dit que l'identifiant n'est pas disponible, change **Bundle Identifier**, par exemple en `fr.tonprenom.myrando`. **Garde ensuite toujours le même**, sinon l'iPhone installera une deuxième appli, vide.
+
+<!-- capture : images/xcode-signature.png -->
+
+### D. Installer sur l'iPhone
+
+1. Branche l'iPhone au Mac. Sur l'iPhone, touche **Se fier** et entre ton code.
+2. En haut de Xcode, choisis ton iPhone comme destination.
+3. Active le mode développeur sur l'iPhone : **Réglages > Confidentialité et sécurité > Mode développeur**. L'iPhone redémarre, puis demande de confirmer. Si ce réglage n'apparaît pas, laisse l'iPhone branché avec Xcode ouvert.
+4. Dans Xcode, clique sur le bouton ▶.
+5. La première fois, l'iPhone affiche « Développeur non approuvé ». Va dans **Réglages > Général > VPN et gestion de l'appareil**, touche ton compte Apple, puis **Faire confiance**. Relance avec ▶.
+
+MyRando est installée. Passe aux [réglages de l'iPhone](#4-régler-liphone).
+
+### Chaque semaine et pour les mises à jour
+
+- **Tous les 7 jours :** branche l'iPhone, ouvre le même projet dans Xcode (**File > Open Recent**) et clique sur ▶.
+- **Nouvelle version :** télécharge le nouveau ZIP et refais les étapes B à D, avec le même compte et le même **Bundle Identifier**.
+
+### Si Xcode bloque
+
+| Message | Solution |
+|---|---|
+| `No account for team` ou `Signing requires a development team` | Refais l'étape C |
+| `Missing package product` | Relance `preparer-iphone.sh`, puis **File > Packages > Reset Package Caches** |
 
 ## Les mots à connaître
 
 | Mot | Ce que ça veut dire |
 |---|---|
-| **Xcode** | Le logiciel gratuit d'Apple pour fabriquer et installer des applis |
 | **IPA** | Le fichier d'une appli iPhone, l'équivalent de l'APK d'Android |
+| **Sideloadly** | Le logiciel Windows qui signe le fichier IPA et l'installe sur l'iPhone |
 | **Signer** | Lier l'appli à un compte Apple pour que l'iPhone accepte de l'ouvrir |
-| **Bundle Identifier** | Le nom unique de l'appli. S'il change, l'iPhone croit que c'est une autre appli |
 | **Mode développeur** | Le réglage de l'iPhone qui autorise les applis installées depuis un ordinateur |
+| **Xcode** | Le logiciel d'Apple pour fabriquer des applis, seulement sur Mac |
+| **Bundle Identifier** | Le nom unique de l'appli. S'il change, l'iPhone croit que c'est une autre appli |

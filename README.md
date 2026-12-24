@@ -1,8 +1,10 @@
 # MyRando
 
-Appli de randonnée pour **Android** et **iPhone** : carte, position GPS, traces GPX, enregistrement des sorties écran éteint, cartes hors-ligne, météo et vue 3D.
+**[▶ Essayer MyRando tout de suite, sans rien installer](https://baptiste-lr.github.io/MyRando/rando-app/)**
 
-Le même code sert aux deux téléphones. Version actuelle : **2.6.0**. Les fichiers à installer sont dans [Releases](../../releases/latest).
+Ce lien ouvre l'appli dans ton navigateur, sur téléphone ou sur ordinateur, pour te faire une idée. [L'appli installée](#installer-lappli) fait plus de choses : enregistrement écran éteint et itinéraires Camptocamp, par exemple.
+
+Appli de randonnée pour **Android** et **iPhone** : carte, position GPS, traces GPX, enregistrement des sorties écran éteint, cartes hors-ligne, météo et vue 3D. Version actuelle : **2.6.0**.
 
 <table>
 <tr>
@@ -33,13 +35,25 @@ Pas de compte à créer : tes sorties restent sur ton téléphone.
 
 ## Installer l'appli
 
-| Ton téléphone | Ce qu'il te faut | Durée de l'installation | Guide |
-|---|---|---|---|
-| **Android** | Juste le téléphone | Illimitée | [Installer sur Android](docs/installer-android.md) |
-| **iPhone, avec un Mac** | Un Mac et un compte Apple gratuit | 7 jours, puis on réinstalle | [Installer sur iPhone, méthode Mac](docs/installer-iphone.md#méthode-1--avec-un-mac) |
-| **iPhone, sans Mac** | Un PC Windows et un compte Apple gratuit | 7 jours, puis on réinstalle | [Installer sur iPhone, méthode Windows](docs/installer-iphone.md#méthode-2--avec-un-pc-windows) |
+### Sur Android
 
-> **iPhone : à savoir avant de partir en rando.** Avec un compte Apple gratuit, l'appli ne s'ouvre plus au bout de 7 jours. C'est une règle d'Apple. Réinstalle-la la veille d'une sortie : tes données sont gardées si tu ne supprimes pas l'appli.
+1. Sur le téléphone, ouvre la page [Releases](../../releases/latest) et télécharge le fichier `.apk`.
+2. Ouvre-le, autorise l'installation si Android le demande, puis touche **Installer**.
+
+[Guide Android détaillé](docs/installer-android.md)
+
+### Sur iPhone
+
+Le plus simple est de passer par un **PC Windows**, avec un câble et un compte Apple gratuit. Pas besoin de Mac.
+
+1. Sur le PC, installe iTunes, iCloud et Sideloadly avec les liens de [sideloadly.io](https://sideloadly.io).
+2. Télécharge le fichier `.ipa` sur la page [Releases](../../releases/latest).
+3. Branche l'iPhone, glisse le fichier dans Sideloadly, entre ton compte Apple et clique sur **Start**.
+4. Sur l'iPhone, touche **Faire confiance** dans **Réglages > Général > VPN et gestion de l'appareil**, puis active le **Mode développeur** dans **Réglages > Confidentialité et sécurité**.
+
+**[Guide iPhone détaillé, pas à pas](docs/installer-iphone.md)**. À lire avant de commencer : il explique aussi quel compte Apple utiliser.
+
+> **À refaire tous les 7 jours.** Avec un compte Apple gratuit, l'appli ne s'ouvre plus au bout de 7 jours. C'est une règle d'Apple. Réinstalle-la par-dessus, la veille d'une sortie : tes données sont gardées si tu ne supprimes pas l'appli.
 
 ## Où en est la version iPhone
 
@@ -62,7 +76,7 @@ Le code est adapté et testé automatiquement, mais **il n'a pas encore tourné 
 |---|---|
 | `rando-app/` | **L'appli.** C'est ici qu'on modifie le code |
 | `android/` | Le projet Android, à ouvrir avec Android Studio |
-| `ios/` | Le projet iPhone, à ouvrir avec Xcode |
+| `ios/` | Le projet iPhone. GitHub s'en sert pour fabriquer le fichier `.ipa` |
 | `outils/` | Le script qui copie `rando-app/` dans les deux projets |
 | `tests/` | Les vérifications automatiques |
 | `docs/` | Les guides |
